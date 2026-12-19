@@ -1,0 +1,274 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  background-color: #eef4f3;
+  color: #1e2b2a;
+  min-height: 100vh;
+  padding: 32px 16px;
+}
+
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.app-header h1 {
+  font-size: 2.2rem;
+  color: #0f5f5c;
+  letter-spacing: 0.5px;
+}
+
+.tagline {
+  margin-top: 6px;
+  color: #4c5f5d;
+}
+
+.search {
+  display: flex;
+  gap: 10px;
+}
+
+.search input {
+  flex: 1;
+  padding: 13px 16px;
+  font-size: 1rem;
+  border: 2px solid #c9dcd9;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: inherit;
+  outline: none;
+}
+
+.search input:focus {
+  border-color: #15918a;
+}
+
+.search button {
+  padding: 13px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  background-color: #0f766e;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.search button:hover {
+  background-color: #0b5f59;
+}
+
+.search button:disabled {
+  background-color: #8fb8b4;
+  cursor: wait;
+}
+
+.recent {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.recent-label {
+  font-size: 0.9rem;
+  color: #4c5f5d;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  border: 1px solid #15918a;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #0f5f5c;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background-color: #d9edea;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 18px 0 4px;
+  text-align: center;
+  color: #4c5f5d;
+}
+
+.status.error {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.card {
+  background-color: #ffffff;
+  border: 1px solid #dce8e6;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(15, 95, 92, 0.08);
+}
+
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px;
+  margin-top: 10px;
+}
+
+.current-main h2 {
+  font-size: 1.7rem;
+  color: #0f5f5c;
+}
+
+.condition {
+  margin-top: 4px;
+  font-size: 1.05rem;
+  color: #4c5f5d;
+}
+
+.temperature {
+  margin-top: 10px;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #123f3c;
+}
+
+.temperature .unit {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #15918a;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
+  gap: 16px 28px;
+  align-content: center;
+}
+
+.details dt {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #6b7f7d;
+}
+
+.details dd {
+  margin-top: 3px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.forecast-title {
+  margin: 28px 0 14px;
+  font-size: 1.25rem;
+  color: #0f5f5c;
+}
+
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.day {
+  background-color: #ffffff;
+  border: 1px solid #dce8e6;
+  border-radius: 14px;
+  padding: 16px 10px;
+  text-align: center;
+}
+
+.day .day-name {
+  font-weight: 700;
+  color: #0f5f5c;
+}
+
+.day .day-date {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: #6b7f7d;
+}
+
+.day .day-condition {
+  margin: 10px 0;
+  font-size: 0.88rem;
+  color: #4c5f5d;
+  min-height: 2.2em;
+}
+
+.day .day-temp {
+  font-size: 0.95rem;
+}
+
+.day .day-temp strong {
+  color: #123f3c;
+}
+
+.day .day-temp span {
+  color: #6b7f7d;
+}
+
+.app-footer {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: #6b7f7d;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .forecast {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .day:last-child {
+    grid-column: span 2;
+  }
+
+  .temperature {
+    font-size: 3.2rem;
+  }
+
+  .current {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 420px) {
+  .search {
+    flex-direction: column;
+  }
+
+  .search button {
+    width: 100%;
+  }
+}
