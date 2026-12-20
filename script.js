@@ -6,16 +6,28 @@
 const form = document.getElementById("search-form");
 const input = document.getElementById("city-input");
 const searchButton = document.getElementById("search-button");
+const locationButton = document.getElementById("location-button");
+const unitCelsiusButton = document.getElementById("unit-celsius");
+const unitFahrenheitButton = document.getElementById("unit-fahrenheit");
 const statusEl = document.getElementById("status");
 const recentWrap = document.getElementById("recent");
 const recentChips = document.getElementById("recent-chips");
 const currentCard = document.getElementById("current");
+const hourlyWrap = document.getElementById("hourly-wrap");
+const hourlyEl = document.getElementById("hourly");
 const forecastWrap = document.getElementById("forecast-wrap");
 const forecastEl = document.getElementById("forecast");
 
 const RECENT_KEY = "weather-app-recent-cities";
+const UNIT_KEY = "weather-app-unit";
 const MAX_RECENT = 5;
 const DEFAULT_CITY = "Faisalabad";
+
+// The last result stays in memory so the unit toggle can redraw
+// every temperature without calling the API again.
+let lastPlace = null;
+let lastWeather = null;
+let unit = localStorage.getItem(UNIT_KEY) === "F" ? "F" : "C";
 
 // Open-Meteo weather codes turned into plain words.
 const CONDITIONS = {
@@ -53,6 +65,23 @@ function conditionText(code) {
   return CONDITIONS[code] || "Unknown conditions";
 }
 
+// A short group name for the background accent class.
+function conditionGroup(code) {
+  if (code === 0 || code === 1) {
+    return "clear";
+  }
+  if (code === 2 || code === 3 || code === 45 || code === 48) {
+    return "cloudy";
+  }
+  if (code >= 71 && code <= 77 || code === 85 || code === 86) {
+    return "snow";
+  }
+  if (code >= 95) {
+    return "storm";
+  }
+  return "rain";
+}
+
 function setStatus(message, isError) {
   statusEl.textContent = message;
   statusEl.classList.toggle("error", Boolean(isError));
@@ -61,6 +90,7 @@ function setStatus(message, isError) {
 function setLoading(isLoading) {
   searchButton.disabled = isLoading;
   searchButton.textContent = isLoading ? "Searching..." : "Search";
+  locationButton.disabled = isLoading;
 }
 
 async function fetchJson(url) {
@@ -87,14 +117,40 @@ async function fetchWeather(latitude, longitude) {
   const url =
     "https://api.open-meteo.com/v1/forecast?latitude=" + latitude +
     "&longitude=" + longitude +
-    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code" +
+    "&hourly=temperature_2m,weather_code" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
+    "&forecast_days=6" +
     "&timezone=auto";
   return fetchJson(url);
 }
 
 function round(value) {
   return Math.round(value);
+}
+
+// API temperatures arrive in Celsius. Convert only for display.
+function convertTemp(celsius) {
+  if (unit === "F") {
+    return round(celsius * 9 / 5 + 32);
+  }
+  return round(celsius);
+}
+
+function formatTemp(celsius) {
+  return convertTemp(celsius) + "°" + unit;
+}
+
+// Sunrise and sunset arrive like "2026-12-20T07:12". Show "7:12 AM".
+function formatTime(isoText) {
+  if (!isoText) {
+    return "Not available";
+  }
+  const date = new Date(isoText);
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit"
+  });
 }
 
 function showCurrent(place, weather) {
@@ -108,17 +164,74 @@ function showCurrent(place, weather) {
   document.getElementById("condition").textContent =
     conditionText(current.weather_code);
   document.getElementById("temperature").textContent =
-    round(current.temperature_2m);
+    convertTemp(current.temperature_2m);
+  document.getElementById("temperature-unit").textContent = "°" + unit;
+  document.getElementById("feels-like").textContent =
+    typeof current.apparent_temperature === "number"
+      ? formatTemp(current.apparent_temperature)
+      : "Not available";
   document.getElementById("humidity").textContent =
     round(current.relative_humidity_2m) + "%";
   document.getElementById("wind").textContent =
     round(current.wind_speed_10m) + " km/h";
   document.getElementById("today-high").textContent =
-    round(daily.temperature_2m_max[0]) + "°C";
+    formatTemp(daily.temperature_2m_max[0]);
   document.getElementById("today-low").textContent =
-    round(daily.temperature_2m_min[0]) + "°C";
+    formatTemp(daily.temperature_2m_min[0]);
+  document.getElementById("sunrise").textContent =
+    daily.sunrise ? formatTime(daily.sunrise[0]) : "Not available";
+  document.getElementById("sunset").textContent =
+    daily.sunset ? formatTime(daily.sunset[0]) : "Not available";
 
+  document.body.className = "condition-" + conditionGroup(current.weather_code);
   currentCard.hidden = false;
+}
+
+function showHourly(weather) {
+  const hourly = weather.hourly;
+  hourlyEl.innerHTML = "";
+
+  if (!hourly || !hourly.time) {
+    hourlyWrap.hidden = true;
+    return;
+  }
+
+  // Start from the first hour that is still ahead of the current time.
+  const now = new Date(weather.current.time);
+  let start = hourly.time.findIndex(function (time) {
+    return new Date(time) > now;
+  });
+  if (start < 0) {
+    start = 0;
+  }
+
+  for (let i = start; i < start + 12 && i < hourly.time.length; i++) {
+    const date = new Date(hourly.time[i]);
+
+    const card = document.createElement("article");
+    card.className = "hour";
+
+    const timeEl = document.createElement("p");
+    timeEl.className = "hour-time";
+    timeEl.textContent = date.toLocaleTimeString("en-US", {
+      hour: "numeric"
+    });
+
+    const tempEl = document.createElement("p");
+    tempEl.className = "hour-temp";
+    tempEl.textContent = formatTemp(hourly.temperature_2m[i]);
+
+    const conditionEl = document.createElement("p");
+    conditionEl.className = "hour-condition";
+    conditionEl.textContent = conditionText(hourly.weather_code[i]);
+
+    card.appendChild(timeEl);
+    card.appendChild(tempEl);
+    card.appendChild(conditionEl);
+    hourlyEl.appendChild(card);
+  }
+
+  hourlyWrap.hidden = false;
 }
 
 function showForecast(weather) {
@@ -152,9 +265,9 @@ function showForecast(weather) {
     const tempEl = document.createElement("p");
     tempEl.className = "day-temp";
     const highEl = document.createElement("strong");
-    highEl.textContent = round(daily.temperature_2m_max[i]) + "°";
+    highEl.textContent = convertTemp(daily.temperature_2m_max[i]) + "°";
     const lowEl = document.createElement("span");
-    lowEl.textContent = " / " + round(daily.temperature_2m_min[i]) + "°";
+    lowEl.textContent = " / " + convertTemp(daily.temperature_2m_min[i]) + "°";
     tempEl.appendChild(highEl);
     tempEl.appendChild(lowEl);
 
@@ -166,6 +279,25 @@ function showForecast(weather) {
   }
 
   forecastWrap.hidden = false;
+}
+
+function render() {
+  if (!lastPlace || !lastWeather) {
+    return;
+  }
+  showCurrent(lastPlace, lastWeather);
+  showHourly(lastWeather);
+  showForecast(lastWeather);
+}
+
+function setUnit(newUnit) {
+  unit = newUnit;
+  localStorage.setItem(UNIT_KEY, unit);
+  unitCelsiusButton.setAttribute("aria-pressed", String(unit === "C"));
+  unitFahrenheitButton.setAttribute("aria-pressed", String(unit === "F"));
+  unitCelsiusButton.classList.toggle("active", unit === "C");
+  unitFahrenheitButton.classList.toggle("active", unit === "F");
+  render();
 }
 
 function loadRecent() {
@@ -231,8 +363,9 @@ async function loadWeather(cityName) {
     }
 
     const weather = await fetchWeather(place.latitude, place.longitude);
-    showCurrent(place, weather);
-    showForecast(weather);
+    lastPlace = place;
+    lastWeather = weather;
+    render();
     setStatus("", false);
     saveRecent(place.name);
   } catch (error) {
@@ -245,10 +378,76 @@ async function loadWeather(cityName) {
   }
 }
 
+async function loadWeatherForCoordinates(latitude, longitude) {
+  setLoading(true);
+  setStatus("Loading weather for your location...", false);
+
+  try {
+    const weather = await fetchWeather(latitude, longitude);
+    // Open-Meteo search cannot turn coordinates back into a place name,
+    // so show the rounded coordinates instead.
+    lastPlace = {
+      name: "Your location (" + latitude.toFixed(2) + ", " +
+        longitude.toFixed(2) + ")",
+      country: ""
+    };
+    lastWeather = weather;
+    render();
+    setStatus("", false);
+  } catch (error) {
+    setStatus(
+      "Could not load the weather. Check your internet connection and try again.",
+      true
+    );
+  } finally {
+    setLoading(false);
+  }
+}
+
+function useMyLocation() {
+  if (!navigator.geolocation) {
+    setStatus("Your browser does not support location. Search by city instead.", true);
+    return;
+  }
+
+  setStatus("Finding your location...", false);
+  navigator.geolocation.getCurrentPosition(
+    function (position) {
+      loadWeatherForCoordinates(
+        position.coords.latitude,
+        position.coords.longitude
+      );
+    },
+    function (error) {
+      if (error.code === error.PERMISSION_DENIED) {
+        setStatus(
+          "Location permission was denied. Allow location in your browser, or search by city.",
+          true
+        );
+      } else {
+        setStatus(
+          "Could not find your location. Search by city instead.",
+          true
+        );
+      }
+    },
+    { timeout: 10000 }
+  );
+}
+
 form.addEventListener("submit", function (event) {
   event.preventDefault();
   loadWeather(input.value);
 });
 
+locationButton.addEventListener("click", useMyLocation);
+unitCelsiusButton.addEventListener("click", function () {
+  setUnit("C");
+});
+unitFahrenheitButton.addEventListener("click", function () {
+  setUnit("F");
+});
+
+setUnit(unit);
 showRecent();
 loadWeather(DEFAULT_CITY);

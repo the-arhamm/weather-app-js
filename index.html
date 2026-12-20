@@ -19,6 +19,14 @@
       <button type="submit" id="search-button">Search</button>
     </form>
 
+    <div class="controls">
+      <button type="button" id="location-button" class="control-button">Use my location</button>
+      <div class="unit-toggle" role="group" aria-label="Temperature unit">
+        <button type="button" id="unit-celsius" class="unit-button" aria-pressed="true">&deg;C</button>
+        <button type="button" id="unit-fahrenheit" class="unit-button" aria-pressed="false">&deg;F</button>
+      </div>
+    </div>
+
     <div id="recent" class="recent" hidden>
       <span class="recent-label">Recent:</span>
       <div id="recent-chips" class="chips"></div>
@@ -30,7 +38,8 @@
       <div class="current-main">
         <h2 id="place-name"></h2>
         <p id="condition" class="condition"></p>
-        <p class="temperature"><span id="temperature"></span><span class="unit">&deg;C</span></p>
+        <p class="temperature"><span id="temperature"></span><span class="unit" id="temperature-unit">&deg;C</span></p>
+        <p class="feels-like">Feels like <span id="feels-like"></span></p>
       </div>
       <dl class="details">
         <div>
@@ -49,7 +58,20 @@
           <dt>Today low</dt>
           <dd id="today-low"></dd>
         </div>
+        <div>
+          <dt>Sunrise</dt>
+          <dd id="sunrise"></dd>
+        </div>
+        <div>
+          <dt>Sunset</dt>
+          <dd id="sunset"></dd>
+        </div>
       </dl>
+    </section>
+
+    <section id="hourly-wrap" hidden>
+      <h2 class="forecast-title">Next 12 hours</h2>
+      <div id="hourly" class="hourly"></div>
     </section>
 
     <section id="forecast-wrap" hidden>

@@ -10,6 +10,28 @@ body {
   color: #1e2b2a;
   min-height: 100vh;
   padding: 32px 16px;
+  transition: background-color 0.6s ease;
+}
+
+/* The background tint follows the current condition. */
+body.condition-clear {
+  background-color: #fdf3e0;
+}
+
+body.condition-cloudy {
+  background-color: #e8edec;
+}
+
+body.condition-rain {
+  background-color: #e2eeec;
+}
+
+body.condition-snow {
+  background-color: #f2f6f7;
+}
+
+body.condition-storm {
+  background-color: #e4e6e2;
 }
 
 .app {
@@ -71,6 +93,95 @@ body {
 .search button:disabled {
   background-color: #8fb8b4;
   cursor: wait;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.control-button {
+  padding: 9px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: 1px solid #15918a;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #0f5f5c;
+  cursor: pointer;
+}
+
+.control-button:hover {
+  background-color: #d9edea;
+}
+
+.control-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.unit-toggle {
+  display: flex;
+  border: 1px solid #15918a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.unit-button {
+  padding: 9px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: none;
+  background-color: #ffffff;
+  color: #0f5f5c;
+  cursor: pointer;
+}
+
+.unit-button.active {
+  background-color: #0f766e;
+  color: #ffffff;
+}
+
+.feels-like {
+  margin-top: 8px;
+  color: #4c5f5d;
+}
+
+.hourly {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.hour {
+  flex: 0 0 104px;
+  background-color: #ffffff;
+  border: 1px solid #dce8e6;
+  border-radius: 14px;
+  padding: 14px 8px;
+  text-align: center;
+}
+
+.hour .hour-time {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f5f5c;
+}
+
+.hour .hour-temp {
+  margin: 8px 0 4px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #123f3c;
+}
+
+.hour .hour-condition {
+  font-size: 0.8rem;
+  color: #4c5f5d;
 }
 
 .recent {
