@@ -30,6 +30,7 @@
     <div id="recent" class="recent" hidden>
       <span class="recent-label">Recent:</span>
       <div id="recent-chips" class="chips"></div>
+      <button type="button" id="clear-recent" class="clear-recent">Clear</button>
     </div>
 
     <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -65,6 +66,23 @@
         <div>
           <dt>Sunset</dt>
           <dd id="sunset"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="air-quality" class="card air-quality" hidden>
+      <div class="air-main">
+        <h2>Air quality</h2>
+        <p class="air-label" id="air-label"></p>
+      </div>
+      <dl class="air-details">
+        <div>
+          <dt>European AQI</dt>
+          <dd id="air-aqi"></dd>
+        </div>
+        <div>
+          <dt>PM2.5</dt>
+          <dd id="air-pm25"></dd>
         </div>
       </dl>
     </section>

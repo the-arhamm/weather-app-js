@@ -12,6 +12,8 @@ const unitFahrenheitButton = document.getElementById("unit-fahrenheit");
 const statusEl = document.getElementById("status");
 const recentWrap = document.getElementById("recent");
 const recentChips = document.getElementById("recent-chips");
+const clearRecentButton = document.getElementById("clear-recent");
+const airQualityCard = document.getElementById("air-quality");
 const currentCard = document.getElementById("current");
 const hourlyWrap = document.getElementById("hourly-wrap");
 const hourlyEl = document.getElementById("hourly");
@@ -123,6 +125,56 @@ async function fetchWeather(latitude, longitude) {
     "&forecast_days=6" +
     "&timezone=auto";
   return fetchJson(url);
+}
+
+async function fetchAirQuality(latitude, longitude) {
+  const url =
+    "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" +
+    latitude +
+    "&longitude=" + longitude +
+    "&current=european_aqi,pm2_5";
+  return fetchJson(url);
+}
+
+// European AQI bands in plain words.
+function airQualityLabel(aqi) {
+  if (aqi <= 20) {
+    return "Good";
+  }
+  if (aqi <= 40) {
+    return "Fair";
+  }
+  if (aqi <= 60) {
+    return "Moderate";
+  }
+  if (aqi <= 80) {
+    return "Poor";
+  }
+  return "Very poor";
+}
+
+// Air quality is a bonus card. If the call fails, hide it quietly
+// and leave the weather display untouched.
+async function showAirQuality(latitude, longitude) {
+  try {
+    const data = await fetchAirQuality(latitude, longitude);
+    const current = data.current;
+    if (!current || typeof current.european_aqi !== "number") {
+      airQualityCard.hidden = true;
+      return;
+    }
+    document.getElementById("air-label").textContent =
+      airQualityLabel(current.european_aqi);
+    document.getElementById("air-aqi").textContent =
+      round(current.european_aqi);
+    document.getElementById("air-pm25").textContent =
+      typeof current.pm2_5 === "number"
+        ? round(current.pm2_5) + " µg/m³"
+        : "Not available";
+    airQualityCard.hidden = false;
+  } catch (error) {
+    airQualityCard.hidden = true;
+  }
 }
 
 function round(value) {
@@ -368,6 +420,7 @@ async function loadWeather(cityName) {
     render();
     setStatus("", false);
     saveRecent(place.name);
+    showAirQuality(place.latitude, place.longitude);
   } catch (error) {
     setStatus(
       "Could not load the weather. Check your internet connection and try again.",
@@ -389,11 +442,14 @@ async function loadWeatherForCoordinates(latitude, longitude) {
     lastPlace = {
       name: "Your location (" + latitude.toFixed(2) + ", " +
         longitude.toFixed(2) + ")",
-      country: ""
+      country: "",
+      latitude: latitude,
+      longitude: longitude
     };
     lastWeather = weather;
     render();
     setStatus("", false);
+    showAirQuality(latitude, longitude);
   } catch (error) {
     setStatus(
       "Could not load the weather. Check your internet connection and try again.",
@@ -441,6 +497,10 @@ form.addEventListener("submit", function (event) {
 });
 
 locationButton.addEventListener("click", useMyLocation);
+clearRecentButton.addEventListener("click", function () {
+  localStorage.removeItem(RECENT_KEY);
+  showRecent();
+});
 unitCelsiusButton.addEventListener("click", function () {
   setUnit("C");
 });

@@ -4,6 +4,10 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
   background-color: #eef4f3;
@@ -215,6 +219,62 @@ body.condition-storm {
 
 .chip:hover {
   background-color: #d9edea;
+}
+
+.clear-recent {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  color: #b3261e;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.clear-recent:hover {
+  background-color: #f9e8e7;
+}
+
+.air-quality {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 28px;
+  margin-top: 16px;
+}
+
+.air-main h2 {
+  font-size: 1.25rem;
+  color: #0f5f5c;
+}
+
+.air-label {
+  margin-top: 6px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #123f3c;
+}
+
+.air-details {
+  display: flex;
+  gap: 36px;
+}
+
+.air-details dt {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #6b7f7d;
+}
+
+.air-details dd {
+  margin-top: 3px;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .status {
