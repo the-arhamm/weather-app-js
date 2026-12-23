@@ -14,6 +14,7 @@ const recentWrap = document.getElementById("recent");
 const recentChips = document.getElementById("recent-chips");
 const clearRecentButton = document.getElementById("clear-recent");
 const airQualityCard = document.getElementById("air-quality");
+const uvCard = document.getElementById("uv-index");
 const currentCard = document.getElementById("current");
 const hourlyWrap = document.getElementById("hourly-wrap");
 const hourlyEl = document.getElementById("hourly");
@@ -119,9 +120,9 @@ async function fetchWeather(latitude, longitude) {
   const url =
     "https://api.open-meteo.com/v1/forecast?latitude=" + latitude +
     "&longitude=" + longitude +
-    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code" +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,weather_code" +
     "&hourly=temperature_2m,weather_code" +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max" +
     "&forecast_days=6" +
     "&timezone=auto";
   return fetchJson(url);
@@ -177,6 +178,46 @@ async function showAirQuality(latitude, longitude) {
   }
 }
 
+// Wind direction degrees turned into compass words.
+function compassDirection(degrees) {
+  if (typeof degrees !== "number") {
+    return "Not available";
+  }
+  const points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  const index = Math.round(((degrees % 360) + 360) % 360 / 45) % 8;
+  return points[index];
+}
+
+// UV index bands in plain words.
+function uvLabel(uv) {
+  if (uv < 3) {
+    return "Low";
+  }
+  if (uv < 6) {
+    return "Moderate";
+  }
+  if (uv < 8) {
+    return "High";
+  }
+  if (uv < 11) {
+    return "Very high";
+  }
+  return "Extreme";
+}
+
+// UV is a bonus card. Hide it quietly when the value is missing.
+function showUv(weather) {
+  const daily = weather.daily;
+  const uv = daily && daily.uv_index_max ? daily.uv_index_max[0] : null;
+  if (typeof uv !== "number") {
+    uvCard.hidden = true;
+    return;
+  }
+  document.getElementById("uv-label").textContent = uvLabel(uv);
+  document.getElementById("uv-value").textContent = uv.toFixed(1);
+  uvCard.hidden = false;
+}
+
 function round(value) {
   return Math.round(value);
 }
@@ -226,6 +267,8 @@ function showCurrent(place, weather) {
     round(current.relative_humidity_2m) + "%";
   document.getElementById("wind").textContent =
     round(current.wind_speed_10m) + " km/h";
+  document.getElementById("wind-direction").textContent =
+    compassDirection(current.wind_direction_10m);
   document.getElementById("today-high").textContent =
     formatTemp(daily.temperature_2m_max[0]);
   document.getElementById("today-low").textContent =
@@ -338,6 +381,7 @@ function render() {
     return;
   }
   showCurrent(lastPlace, lastWeather);
+  showUv(lastWeather);
   showHourly(lastWeather);
   showForecast(lastWeather);
 }

@@ -237,7 +237,8 @@ body.condition-storm {
   background-color: #f9e8e7;
 }
 
-.air-quality {
+.air-quality,
+.uv-index {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -247,31 +248,36 @@ body.condition-storm {
   margin-top: 16px;
 }
 
-.air-main h2 {
+.air-main h2,
+.uv-main h2 {
   font-size: 1.25rem;
   color: #0f5f5c;
 }
 
-.air-label {
+.air-label,
+.uv-label {
   margin-top: 6px;
   font-size: 1.6rem;
   font-weight: 700;
   color: #123f3c;
 }
 
-.air-details {
+.air-details,
+.uv-details {
   display: flex;
   gap: 36px;
 }
 
-.air-details dt {
+.air-details dt,
+.uv-details dt {
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: #6b7f7d;
 }
 
-.air-details dd {
+.air-details dd,
+.uv-details dd {
   margin-top: 3px;
   font-size: 1.25rem;
   font-weight: 600;

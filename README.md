@@ -17,7 +17,7 @@ Type a city name and it shows the weather right now, the next 12 hours and a for
 
 - Search weather by city name.
 - Use my location button loads weather for where you are.
-- Current temperature, feels like temperature, humidity and wind speed.
+- Current temperature, feels like temperature, humidity, wind speed and wind direction in compass words, like NE or SW.
 - Sunrise and sunset times.
 - Plain words for the weather condition, like clear sky, rain or thunderstorm.
 - The page background tint changes with the condition.
@@ -26,6 +26,7 @@ Type a city name and it shows the weather right now, the next 12 hours and a for
 - Five day forecast cards with high and low for each day.
 - Celsius and Fahrenheit toggle. The choice is remembered.
 - Recent searches are saved in the browser and shown as clickable chips. A Clear button removes them.
+- UV index card for today, with a plain label from Low to Extreme. If that data is not available, the card simply stays hidden.
 - Air quality card with European AQI in plain words, from Good to Very poor, plus PM2.5. If that data is not available, the card simply stays hidden.
 - Faisalabad loads by default when the page opens.
 - Clear message when a city is not found, location is denied or the network fails.
