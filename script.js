@@ -246,6 +246,19 @@ function formatTime(isoText) {
   });
 }
 
+// Daylight length is worked out from the sunrise and sunset times
+// the API already returns. Show it like "10h 22m".
+function formatDaylight(sunrise, sunset) {
+  if (!sunrise || !sunset) {
+    return "Not available";
+  }
+  const minutes = Math.round((new Date(sunset) - new Date(sunrise)) / 60000);
+  if (!Number.isFinite(minutes) || minutes <= 0) {
+    return "Not available";
+  }
+  return Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
+}
+
 function showCurrent(place, weather) {
   const current = weather.current;
   const daily = weather.daily;
@@ -277,6 +290,10 @@ function showCurrent(place, weather) {
     daily.sunrise ? formatTime(daily.sunrise[0]) : "Not available";
   document.getElementById("sunset").textContent =
     daily.sunset ? formatTime(daily.sunset[0]) : "Not available";
+  document.getElementById("daylight").textContent = formatDaylight(
+    daily.sunrise ? daily.sunrise[0] : null,
+    daily.sunset ? daily.sunset[0] : null
+  );
 
   document.body.className = "condition-" + conditionGroup(current.weather_code);
   currentCard.hidden = false;
