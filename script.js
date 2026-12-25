@@ -122,7 +122,7 @@ async function fetchWeather(latitude, longitude) {
     "&longitude=" + longitude +
     "&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,weather_code" +
     "&hourly=temperature_2m,weather_code" +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max" +
     "&forecast_days=6" +
     "&timezone=auto";
   return fetchJson(url);
@@ -294,6 +294,12 @@ function showCurrent(place, weather) {
     daily.sunrise ? daily.sunrise[0] : null,
     daily.sunset ? daily.sunset[0] : null
   );
+
+  const rainChance = daily.precipitation_probability_max
+    ? daily.precipitation_probability_max[0]
+    : null;
+  document.getElementById("rain-chance").textContent =
+    typeof rainChance === "number" ? round(rainChance) + "%" : "Not available";
 
   document.body.className = "condition-" + conditionGroup(current.weather_code);
   currentCard.hidden = false;
