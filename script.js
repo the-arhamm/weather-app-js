@@ -13,6 +13,9 @@ const statusEl = document.getElementById("status");
 const recentWrap = document.getElementById("recent");
 const recentChips = document.getElementById("recent-chips");
 const clearRecentButton = document.getElementById("clear-recent");
+const favoritesWrap = document.getElementById("favorites");
+const favoriteChips = document.getElementById("favorite-chips");
+const favoriteButton = document.getElementById("favorite-button");
 const airQualityCard = document.getElementById("air-quality");
 const uvCard = document.getElementById("uv-index");
 const currentCard = document.getElementById("current");
@@ -22,6 +25,8 @@ const forecastWrap = document.getElementById("forecast-wrap");
 const forecastEl = document.getElementById("forecast");
 
 const RECENT_KEY = "weather-app-recent-cities";
+const FAVORITES_KEY = "weather-app-favorite-cities";
+const MAX_FAVORITES = 8;
 const UNIT_KEY = "weather-app-unit";
 const MAX_RECENT = 5;
 const DEFAULT_CITY = "Faisalabad";
@@ -404,6 +409,7 @@ function render() {
     return;
   }
   showCurrent(lastPlace, lastWeather);
+  updateFavoriteButton();
   showUv(lastWeather);
   showHourly(lastWeather);
   showForecast(lastWeather);
@@ -459,6 +465,130 @@ function showRecent() {
   });
 
   recentWrap.hidden = false;
+}
+
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY));
+    if (!Array.isArray(saved)) {
+      return [];
+    }
+    return saved.filter(function (place) {
+      return place && typeof place.name === "string" &&
+        typeof place.latitude === "number" &&
+        typeof place.longitude === "number";
+    });
+  } catch (error) {
+    return [];
+  }
+}
+
+function samePlace(a, b) {
+  return Math.abs(a.latitude - b.latitude) < 0.01 &&
+    Math.abs(a.longitude - b.longitude) < 0.01;
+}
+
+function isFavorite(place) {
+  return loadFavorites().some(function (saved) {
+    return samePlace(saved, place);
+  });
+}
+
+function updateFavoriteButton() {
+  if (!lastPlace) {
+    return;
+  }
+  const saved = isFavorite(lastPlace);
+  favoriteButton.innerHTML = saved ? "&#9733; Saved favorite" : "&#9734; Save favorite";
+  favoriteButton.setAttribute("aria-pressed", String(saved));
+  favoriteButton.classList.toggle("saved", saved);
+}
+
+function toggleFavorite() {
+  if (!lastPlace) {
+    return;
+  }
+  let favorites = loadFavorites();
+  if (isFavorite(lastPlace)) {
+    favorites = favorites.filter(function (saved) {
+      return !samePlace(saved, lastPlace);
+    });
+    setStatus(lastPlace.name + " removed from favorites.", false);
+  } else {
+    if (favorites.length >= MAX_FAVORITES) {
+      setStatus("You can save up to " + MAX_FAVORITES + " favorite cities. Remove one first.", true);
+      return;
+    }
+    favorites.push({
+      name: lastPlace.name,
+      country: lastPlace.country || "",
+      latitude: lastPlace.latitude,
+      longitude: lastPlace.longitude
+    });
+    setStatus(lastPlace.name + " saved to favorites.", false);
+  }
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+  showFavorites();
+  updateFavoriteButton();
+}
+
+function removeFavorite(place) {
+  const favorites = loadFavorites().filter(function (saved) {
+    return !samePlace(saved, place);
+  });
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+  showFavorites();
+  updateFavoriteButton();
+}
+
+function showFavorites() {
+  const favorites = loadFavorites();
+  favoriteChips.innerHTML = "";
+  if (favorites.length === 0) {
+    favoritesWrap.hidden = true;
+    return;
+  }
+  favorites.forEach(function (place) {
+    const wrap = document.createElement("span");
+    wrap.className = "favorite-chip";
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip favorite-load";
+    chip.textContent = "\u2605 " + place.name;
+    chip.addEventListener("click", function () {
+      input.value = place.name;
+      loadFavorite(place);
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "favorite-remove";
+    remove.textContent = "\u00d7";
+    remove.setAttribute("aria-label", "Remove " + place.name + " from favorites");
+    remove.addEventListener("click", function () {
+      removeFavorite(place);
+    });
+    wrap.appendChild(chip);
+    wrap.appendChild(remove);
+    favoriteChips.appendChild(wrap);
+  });
+  favoritesWrap.hidden = false;
+}
+
+async function loadFavorite(place) {
+  setLoading(true);
+  setStatus("Loading weather for " + place.name + "...", false);
+  try {
+    const weather = await fetchWeather(place.latitude, place.longitude);
+    lastPlace = place;
+    lastWeather = weather;
+    render();
+    setStatus("", false);
+    showAirQuality(place.latitude, place.longitude);
+  } catch (error) {
+    setStatus("Could not load the weather. Check your internet connection and try again.", true);
+  } finally {
+    setLoading(false);
+  }
 }
 
 async function loadWeather(cityName) {
@@ -564,6 +694,7 @@ form.addEventListener("submit", function (event) {
 });
 
 locationButton.addEventListener("click", useMyLocation);
+favoriteButton.addEventListener("click", toggleFavorite);
 clearRecentButton.addEventListener("click", function () {
   localStorage.removeItem(RECENT_KEY);
   showRecent();
@@ -577,4 +708,5 @@ unitFahrenheitButton.addEventListener("click", function () {
 
 setUnit(unit);
 showRecent();
+showFavorites();
 loadWeather(DEFAULT_CITY);
