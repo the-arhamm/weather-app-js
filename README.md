@@ -29,6 +29,7 @@ Type a city name and it shows the weather right now, the next 12 hours and a for
 - Recent searches are saved in the browser and shown as clickable chips. A Clear button removes them.
 - Save the current city as a favorite. Favorite cities stay as chips, one click loads the weather again, and the small cross removes a favorite.
 - Copy summary button copies a one line summary of the current weather, with city, condition, temperature, feels like, humidity and wind, ready to paste anywhere.
+- Clothing suggestion in plain words, based on the feels like temperature and today's rain chance. It adds an umbrella note when rain looks likely.
 - UV index card for today, with a plain label from Low to Extreme. If that data is not available, the card simply stays hidden.
 - Air quality card with European AQI in plain words, from Good to Very poor, plus PM2.5. If that data is not available, the card simply stays hidden.
 - Faisalabad loads by default when the page opens.

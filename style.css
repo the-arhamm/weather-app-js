@@ -154,6 +154,16 @@ body.condition-storm {
   color: #4c5f5d;
 }
 
+.clothing-suggestion {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: #ecfdf5;
+  color: #065f46;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
 .hourly {
   display: flex;
   gap: 12px;

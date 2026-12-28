@@ -265,6 +265,37 @@ function formatDaylight(sunrise, sunset) {
   return Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
 }
 
+// Plain clothing advice from how the temperature feels,
+// plus an umbrella note when rain looks likely today.
+function clothingSuggestion(feelsLikeCelsius, rainChance) {
+  if (typeof feelsLikeCelsius !== "number") {
+    return "Clothing suggestion is not available right now.";
+  }
+
+  let advice;
+  if (feelsLikeCelsius < 0) {
+    advice = "Wear a heavy coat, warm layers and gloves. It feels freezing.";
+  } else if (feelsLikeCelsius < 8) {
+    advice = "Wear a warm jacket or coat with a sweater.";
+  } else if (feelsLikeCelsius < 15) {
+    advice = "A light jacket should be enough.";
+  } else if (feelsLikeCelsius < 22) {
+    advice = "Light layers or long sleeves should feel comfortable.";
+  } else if (feelsLikeCelsius < 30) {
+    advice = "A T-shirt and light clothes should feel comfortable.";
+  } else {
+    advice = "Wear light, breathable clothes and keep water with you.";
+  }
+
+  if (typeof rainChance === "number" && rainChance >= 60) {
+    advice += " Rain is likely today, so take an umbrella and waterproof shoes.";
+  } else if (typeof rainChance === "number" && rainChance >= 30) {
+    advice += " Rain is possible today, so carrying an umbrella is a good idea.";
+  }
+
+  return advice;
+}
+
 function showCurrent(place, weather) {
   const current = weather.current;
   const daily = weather.daily;
@@ -306,6 +337,8 @@ function showCurrent(place, weather) {
     : null;
   document.getElementById("rain-chance").textContent =
     typeof rainChance === "number" ? round(rainChance) + "%" : "Not available";
+  document.getElementById("clothing-suggestion").textContent =
+    clothingSuggestion(current.apparent_temperature, rainChance);
 
   document.body.className = "condition-" + conditionGroup(current.weather_code);
   currentCard.hidden = false;
