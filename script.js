@@ -16,6 +16,7 @@ const clearRecentButton = document.getElementById("clear-recent");
 const favoritesWrap = document.getElementById("favorites");
 const favoriteChips = document.getElementById("favorite-chips");
 const favoriteButton = document.getElementById("favorite-button");
+const copySummaryButton = document.getElementById("copy-summary-button");
 const airQualityCard = document.getElementById("air-quality");
 const uvCard = document.getElementById("uv-index");
 const currentCard = document.getElementById("current");
@@ -504,6 +505,60 @@ function updateFavoriteButton() {
   favoriteButton.classList.toggle("saved", saved);
 }
 
+// One plain line the user can paste anywhere, for example:
+// "Faisalabad, Pakistan: Clear sky, 18°C (feels like 17°C), humidity 42%, wind 9 km/h NE"
+function buildSummary() {
+  if (!lastPlace || !lastWeather || !lastWeather.current) {
+    return "";
+  }
+  const current = lastWeather.current;
+  const placeName = lastPlace.country
+    ? lastPlace.name + ", " + lastPlace.country
+    : lastPlace.name;
+  const feelsLike = typeof current.apparent_temperature === "number"
+    ? formatTemp(current.apparent_temperature)
+    : "not available";
+  const direction = compassDirection(current.wind_direction_10m);
+  const wind = round(current.wind_speed_10m) + " km/h" +
+    (direction !== "Not available" ? " " + direction : "");
+  return placeName + ": " + conditionText(current.weather_code) + ", " +
+    formatTemp(current.temperature_2m) +
+    " (feels like " + feelsLike + "), humidity " +
+    round(current.relative_humidity_2m) + "%, wind " + wind;
+}
+
+// Older browsers and non-secure pages may not offer the clipboard API.
+// Fall back to a temporary text box, and if that also fails, show the
+// summary in the status line so it can still be copied by hand.
+async function copySummary() {
+  const summary = buildSummary();
+  if (!summary) {
+    setStatus("Load the weather first, then copy the summary.", true);
+    return;
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(summary);
+    } else {
+      const box = document.createElement("textarea");
+      box.value = summary;
+      box.setAttribute("readonly", "");
+      box.style.position = "absolute";
+      box.style.left = "-9999px";
+      document.body.appendChild(box);
+      box.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(box);
+      if (!copied) {
+        throw new Error("Copy command was refused");
+      }
+    }
+    setStatus("Summary copied: " + summary, false);
+  } catch (error) {
+    setStatus("Copying is not available here. Copy this summary: " + summary, true);
+  }
+}
+
 function toggleFavorite() {
   if (!lastPlace) {
     return;
@@ -695,6 +750,7 @@ form.addEventListener("submit", function (event) {
 
 locationButton.addEventListener("click", useMyLocation);
 favoriteButton.addEventListener("click", toggleFavorite);
+copySummaryButton.addEventListener("click", copySummary);
 clearRecentButton.addEventListener("click", function () {
   localStorage.removeItem(RECENT_KEY);
   showRecent();
