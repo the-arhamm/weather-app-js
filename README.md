@@ -24,6 +24,7 @@ Type a city name and it shows the weather right now, the next 12 hours and a for
 - The page background tint changes with the condition.
 - Today high and low temperature.
 - Hourly forecast for the next 12 hours in a scroll row.
+- Best hour to go out hint in plain words, picked from the hourly forecast. It favours a dry, clear hour near 21 degrees, and says so plainly when no dry hour is coming.
 - Five day forecast cards with high and low for each day.
 - Celsius and Fahrenheit toggle. The choice is remembered.
 - Recent searches are saved in the browser and shown as clickable chips. A Clear button removes them.

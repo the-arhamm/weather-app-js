@@ -344,6 +344,74 @@ function showCurrent(place, weather) {
   currentCard.hidden = false;
 }
 
+// How rough an hour looks for going out, from its weather code alone.
+// Clear hours score lowest. Rain, snow and storms score highest.
+function conditionPenalty(code) {
+  if (code === 0) {
+    return 0;
+  }
+  if (code === 1) {
+    return 1;
+  }
+  if (code === 2) {
+    return 3;
+  }
+  if (code === 3) {
+    return 6;
+  }
+  if (code === 45 || code === 48) {
+    return 15;
+  }
+  if (code >= 95) {
+    return 50;
+  }
+  if (code >= 71) {
+    return 35;
+  }
+  if (code >= 61) {
+    return 30;
+  }
+  return 20;
+}
+
+// Pick the most comfortable hour in the next 12 from the hourly data
+// already fetched. A temperature near 21 degrees and a dry, clear sky
+// win. No extra API call is needed.
+function bestHourText(weather, start) {
+  const hourly = weather.hourly;
+  let bestIndex = -1;
+  let bestScore = Infinity;
+
+  for (let i = start; i < start + 12 && i < hourly.time.length; i++) {
+    const temp = hourly.temperature_2m[i];
+    if (typeof temp !== "number") {
+      continue;
+    }
+    const score = conditionPenalty(hourly.weather_code[i]) +
+      Math.abs(temp - 21) * 1.5;
+    if (score < bestScore) {
+      bestScore = score;
+      bestIndex = i;
+    }
+  }
+
+  if (bestIndex < 0) {
+    return "";
+  }
+
+  const time = new Date(hourly.time[bestIndex]).toLocaleTimeString("en-US", {
+    hour: "numeric"
+  });
+  const detail = time + ", " + formatTemp(hourly.temperature_2m[bestIndex]) +
+    ", " + conditionText(hourly.weather_code[bestIndex]).toLowerCase();
+  if (hourly.weather_code[bestIndex] >= 51) {
+    return "No dry hour in the next 12 hours. The least rough hour " +
+      "to go out looks like " + detail + ".";
+  }
+  return "Best hour to go out: " + detail +
+    ". It looks the most comfortable in the next 12 hours.";
+}
+
 function showHourly(weather) {
   const hourly = weather.hourly;
   hourlyEl.innerHTML = "";
@@ -361,6 +429,9 @@ function showHourly(weather) {
   if (start < 0) {
     start = 0;
   }
+
+  document.getElementById("best-hour").textContent =
+    bestHourText(weather, start);
 
   for (let i = start; i < start + 12 && i < hourly.time.length; i++) {
     const date = new Date(hourly.time[i]);
