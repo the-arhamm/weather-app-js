@@ -24,6 +24,7 @@ const hourlyWrap = document.getElementById("hourly-wrap");
 const hourlyEl = document.getElementById("hourly");
 const forecastWrap = document.getElementById("forecast-wrap");
 const forecastEl = document.getElementById("forecast");
+const tomorrowSummaryEl = document.getElementById("tomorrow-summary");
 
 const RECENT_KEY = "weather-app-recent-cities";
 const FAVORITES_KEY = "weather-app-favorite-cities";
@@ -465,6 +466,21 @@ function showHourly(weather) {
 function showForecast(weather) {
   const daily = weather.daily;
   forecastEl.innerHTML = "";
+
+  // One line for tomorrow, from the daily forecast already loaded.
+  // Index 1 is tomorrow. The line stays hidden if that data is missing.
+  if (daily.time.length > 1 &&
+      typeof daily.temperature_2m_max[1] === "number" &&
+      typeof daily.temperature_2m_min[1] === "number") {
+    tomorrowSummaryEl.textContent =
+      "Tomorrow: " + conditionText(daily.weather_code[1]).toLowerCase() +
+      ", high " + formatTemp(daily.temperature_2m_max[1]) +
+      ", low " + formatTemp(daily.temperature_2m_min[1]) + ".";
+    tomorrowSummaryEl.hidden = false;
+  } else {
+    tomorrowSummaryEl.textContent = "";
+    tomorrowSummaryEl.hidden = true;
+  }
 
   // Index 0 is today. The next five days start at index 1.
   for (let i = 1; i <= 5 && i < daily.time.length; i++) {

@@ -164,7 +164,8 @@ body.condition-storm {
   line-height: 1.45;
 }
 
-.best-hour {
+.best-hour,
+.tomorrow-summary {
   margin-bottom: 12px;
   padding: 10px 12px;
   border-radius: 10px;
