@@ -25,6 +25,7 @@ const hourlyEl = document.getElementById("hourly");
 const forecastWrap = document.getElementById("forecast-wrap");
 const forecastEl = document.getElementById("forecast");
 const tomorrowSummaryEl = document.getElementById("tomorrow-summary");
+const warmestDayEl = document.getElementById("warmest-day");
 
 const RECENT_KEY = "weather-app-recent-cities";
 const FAVORITES_KEY = "weather-app-favorite-cities";
@@ -480,6 +481,28 @@ function showForecast(weather) {
   } else {
     tomorrowSummaryEl.textContent = "";
     tomorrowSummaryEl.hidden = true;
+  }
+
+  // Warmest of the next five days, by daytime high. The line
+  // stays hidden when no forecast day has a high temperature.
+  let warmestIndex = -1;
+  for (let i = 1; i <= 5 && i < daily.time.length; i++) {
+    if (typeof daily.temperature_2m_max[i] === "number" &&
+        (warmestIndex === -1 ||
+         daily.temperature_2m_max[i] > daily.temperature_2m_max[warmestIndex])) {
+      warmestIndex = i;
+    }
+  }
+  if (warmestIndex !== -1) {
+    const warmestDate = new Date(daily.time[warmestIndex] + "T00:00:00");
+    warmestDayEl.textContent =
+      "Warmest day ahead: " +
+      warmestDate.toLocaleDateString("en-GB", { weekday: "long" }) +
+      ", high " + formatTemp(daily.temperature_2m_max[warmestIndex]) + ".";
+    warmestDayEl.hidden = false;
+  } else {
+    warmestDayEl.textContent = "";
+    warmestDayEl.hidden = true;
   }
 
   // Index 0 is today. The next five days start at index 1.
