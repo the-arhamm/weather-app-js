@@ -20,6 +20,7 @@ Type a city name and it shows the weather right now, the next 12 hours and a for
 - Current temperature, feels like temperature, humidity, wind speed and wind direction in compass words, like NE or SW.
 - Sunrise and sunset times.
 - Daylight length for today, worked out from the sunrise and sunset times.
+- Sunrise and sunset countdown in plain words, like "Sunset in 3 hours 12 minutes". After sunset it counts to tomorrow's sunrise.
 - Plain words for the weather condition, like clear sky, rain or thunderstorm.
 - The page background tint changes with the condition.
 - Today high and low temperature.

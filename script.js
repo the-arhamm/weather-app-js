@@ -298,6 +298,48 @@ function clothingSuggestion(feelsLikeCelsius, rainChance) {
   return advice;
 }
 
+// Hours and minutes until the next sunrise or sunset, in plain words.
+// Daily sunrise and sunset and the current time all arrive in the
+// place's own local time, so comparing them directly is correct even
+// when the visitor is in another timezone. Tomorrow's sunrise covers
+// the evening after sunset. The line hides when no time is ahead.
+function sunCountdownText(weather) {
+  const daily = weather.daily;
+  const now = new Date(weather.current.time);
+  if (!daily || Number.isNaN(now.getTime())) {
+    return "";
+  }
+  const events = [
+    { label: "Sunrise", time: daily.sunrise ? daily.sunrise[0] : null },
+    { label: "Sunset", time: daily.sunset ? daily.sunset[0] : null },
+    { label: "Sunrise", time: daily.sunrise ? daily.sunrise[1] : null }
+  ];
+  for (const event of events) {
+    if (!event.time) {
+      continue;
+    }
+    const minutes = Math.round((new Date(event.time) - now) / 60000);
+    if (!Number.isFinite(minutes) || minutes < 0) {
+      continue;
+    }
+    let wait;
+    if (minutes === 0) {
+      wait = "less than a minute";
+    } else if (minutes < 60) {
+      wait = minutes + (minutes === 1 ? " minute" : " minutes");
+    } else {
+      const hours = Math.floor(minutes / 60);
+      const rest = minutes % 60;
+      wait = hours + (hours === 1 ? " hour" : " hours");
+      if (rest > 0) {
+        wait += " " + rest + (rest === 1 ? " minute" : " minutes");
+      }
+    }
+    return event.label + " in " + wait + ", at " + formatTime(event.time) + ".";
+  }
+  return "";
+}
+
 function showCurrent(place, weather) {
   const current = weather.current;
   const daily = weather.daily;
@@ -341,6 +383,10 @@ function showCurrent(place, weather) {
     typeof rainChance === "number" ? round(rainChance) + "%" : "Not available";
   document.getElementById("clothing-suggestion").textContent =
     clothingSuggestion(current.apparent_temperature, rainChance);
+
+  const sunCountdownEl = document.getElementById("sun-countdown");
+  sunCountdownEl.textContent = sunCountdownText(weather);
+  sunCountdownEl.hidden = sunCountdownEl.textContent === "";
 
   document.body.className = "condition-" + conditionGroup(current.weather_code);
   currentCard.hidden = false;

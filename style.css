@@ -164,6 +164,16 @@ body.condition-storm {
   line-height: 1.45;
 }
 
+.sun-countdown {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: #fff7ed;
+  color: #9a3412;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
 .best-hour,
 .tomorrow-summary {
   margin-bottom: 12px;
